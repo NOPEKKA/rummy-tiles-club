@@ -324,6 +324,13 @@
    */
   function playMove(mv, ctx) {
     if (!mv) return;
+    // another player's move is being replayed step by step first: celebrate when it has landed
+    if (ctx.delay > 0 && mv.k === 'play') {
+      const d = ctx.delay;
+      hold(d + 900);
+      at(d, () => playMove(mv, Object.assign({}, ctx, { delay: 0 })));
+      return;
+    }
     note('move:' + mv.k, mv);
     if (mv.k === 'draw') {
       if (!ctx.isMe) { ctx.markChip(mv.p); SFX().whoosh(); }
@@ -333,13 +340,13 @@
     const S = SFX();
     hold(900);
     const added = ctx.added.slice().sort((a, b) => { const A = ctx.tileRect(a), B = ctx.tileRect(b); return A && B ? (A.top - B.top) || (A.left - B.left) : 0; });
-    const base = ctx.isMe ? 40 : 460;   // others' tiles fly in first
+    const base = ctx.isMe || ctx.replayed ? 40 : 460;   // others' tiles fly in first (unless the replay showed them)
 
     // stolen tiles: a violet arc from where they were
     (mv.st || []).forEach((id, i) => {
       const a = ctx.beforeRect(id), b = ctx.tileRect(id), d = i * 120;
       note('steal', id);
-      if (a && b) P.arc(mid(a), mid(b), TONE.violet, 520, d);
+      if (a && b && !ctx.replayed) P.arc(mid(a), mid(b), TONE.violet, 520, d);
       ctx.markTile(id, 'fx-steal', d + 380);
       at(d, () => S.steal());
       at(d + 520, () => { const r = ctx.tileRect(id); if (r) { const c = mid(r); P.sparkle(c.x, c.y, 14, { k: 'violet', v0: 40, v1: 160 }); } });

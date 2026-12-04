@@ -83,6 +83,8 @@
       r_not_connected: 'ต้องต่อกับไพ่ที่อยู่บนกระดาน', r_need_choice: 'เลือกค่าให้ไพ่ตัวเลือกก่อน', r_cell_taken: 'ช่องนี้มีไพ่แล้ว', r_swap_low: 'ในถุงเหลือไม่ถึง 5 ตัว เปลี่ยนไพ่ไม่ได้',
       // word crossword ('w…' replaces the math game's 'm…' string of the same name)
       gWord: 'ครอสเวิร์ดคำ', gWordSub: 'ต่อคำศัพท์ภาษาอังกฤษ',
+      // Rummy: replaying another player's move step by step
+      rpHand: '{name} ลง {tiles} จากมือ', rpMove: '{name} ย้าย {tiles}', rpAgain: '↺ ดูท่าล่าสุด',
       wRack: 'รางตัวอักษรของคุณ', wEq: 'คำ', wTileShort: 'ตัว', wBag: 'ตัวอักษรในถุง',
       wLegE3: 'คำ ×3', wLegE2: 'คำ ×2', wLegT3: 'ตัวอักษร ×3', wLegT2: 'ตัวอักษร ×2',
       wRule1: 'ทุกแถวและคอลัมน์ที่ตัวอักษรติดกันต้องเป็นคำภาษาอังกฤษในพจนานุกรม (ENABLE ราว 170,000 คำ) ยาว 2 ตัวขึ้นไป',
@@ -181,6 +183,7 @@
       r_not_line: 'Your tiles must be in one row or one column', r_gap: 'Your tiles must touch, no gaps', r_center: 'The first move must cover the ★',
       r_not_connected: 'Must join the tiles on the board', r_need_choice: 'Choose a value for the open tile first', r_cell_taken: 'That square is taken', r_swap_low: 'Fewer than 5 tiles in the bag: no swapping',
       gWord: 'Word Crossword', gWordSub: 'Build English words',
+      rpHand: '{name} lays {tiles} from the hand', rpMove: '{name} moves {tiles}', rpAgain: '↺ Replay last move',
       wRack: 'Your rack', wEq: 'word', wTileShort: 'letter', wBag: 'Letters in the bag',
       wLegE3: 'Word ×3', wLegE2: 'Word ×2', wLegT3: 'Letter ×3', wLegT2: 'Letter ×2',
       wRule1: 'Every row or column of touching letters must be an English word from the word list (ENABLE, about 170,000 words), 2 letters or more',

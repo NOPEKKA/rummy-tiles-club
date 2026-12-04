@@ -278,13 +278,16 @@
     const G = S.G;
     if (!G || G.status !== 'playing' || !G.players[G.turn] || !G.players[G.turn].bot) return;
     if (gameOf(G) !== 'rummy') { crossBot(G); return; }
-    botTimer = setTimeout(() => {
+    const go = () => {
       if (S.G !== G || G.status !== 'playing' || !G.players[G.turn].bot) return;
+      // the last move is still being replayed on screen: wait for it
+      if (!S.fastBots && FX.busyFor() > 60) { botTimer = setTimeout(go, FX.busyFor() + 300); return; }
       const pid = G.players[G.turn].id;
       const res = Host.apply(G, pid, Host.botAction(G));
       if (!res.ok) Host.apply(G, pid, { t: 'draw' });
       engineChanged();
-    }, S.fastBots ? 20 : 850 + rand() * 600 + FX.busyFor());
+    };
+    botTimer = setTimeout(go, S.fastBots ? 20 : 850 + rand() * 600 + FX.busyFor());
   }
   /** A crossword bot thinks in 4 ms slices, so the page keeps drawing at full frame rate (even 120 Hz) while it searches. */
   function crossBot(G) {
@@ -488,7 +491,7 @@
   async function leaveTable() {
     clearInterval(heartbeat); clearInterval(helloTimer); clearTimeout(botTimer); clearTimeout(joinWatch); clearTimeout(turnTimer);
     if (botJob) { botJob.cancel = true; botJob = null; }
-    resetUIs();
+    resetUIs(); stopReplay(); S.lastReplay = null;
     if (S.mode === 'client' && S.view && S.view.status !== 'playing') Net.send('act', { t: 'leave' }).catch(() => {});
     if (S.mode === 'host') Net.announceTable(null);
     if (S.mode === 'host' || S.mode === 'client') await Net.leaveTable();
@@ -983,14 +986,150 @@
     });
   }
 
+  // ---- another player's move, replayed one step at a time ----
+  // A step is one tile laid from their hand (it flies in from their name chip) or a group of
+  // table tiles that moved together (they slide from their old cells, which get a dashed outline).
+  // Each render during the replay picks it up where it is, the same way the marks do.
+  let replay = null;            // { key, p, steps, total, t0, timers }
+  function planReplay(prevGrid, grid) {
+    const fresh = new Set(S.view.lastPlay || []);
+    const old = TG.toSets(prevGrid);
+    const oldSetOf = new Map();
+    old.table.forEach((s, i) => s.forEach(id => oldSetOf.set(id, i)));
+    const groups = new Map(), laid = [];
+    grid.forEach((row, r) => row.forEach((id, c) => {
+      if (id === null) return;
+      if (fresh.has(id)) { laid.push({ kind: 'hand', ids: [id], to: [r, c] }); return; }
+      const was = TG.find(prevGrid, id);
+      if (!was || (was[0] === r && was[1] === c)) return;
+      // tiles of one old set that moved by the same amount travel together
+      const key = oldSetOf.get(id) + ':' + (r - was[0]) + ':' + (c - was[1]);
+      if (!groups.has(key)) groups.set(key, { kind: 'move', ids: [], from: [], to: [r, c], set: oldSetOf.get(id) });
+      const g = groups.get(key);
+      g.ids.push(id); g.from.push(was);
+    }));
+    const moves = [...groups.values()];
+    const whole = g => g.ids.length === (old.table[g.set] || []).length;
+    const byPlace = (a, b) => a.to[0] - b.to[0] || a.to[1] - b.to[1];
+    // whole sets making room first, then tiles taken from sets, then the tiles from the hand
+    const steps = moves.filter(whole).sort(byPlace).concat(moves.filter(g => !whole(g)).sort(byPlace), laid);
+    const gap = Math.round(Math.max(260, Math.min(560, 4000 / Math.max(1, steps.length))));
+    const fly = Math.min(520, gap + 140);
+    steps.forEach((st, i) => { st.at = 300 + i * gap; st.fly = fly; });
+    return { steps, total: steps.length ? steps[steps.length - 1].at + fly + 120 : 0 };
+  }
+  function stopReplay() {
+    if (replay) replay.timers.forEach(clearTimeout);
+    replay = null;
+    const cap = document.querySelector('.rp-cap');
+    if (cap) cap.remove();
+  }
+  function replayCaption(st, i, n, name) {
+    let el = document.querySelector('.rp-cap');
+    if (!el) { el = h('div', { class: 'rp-cap', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
+    const tb = $('.table'), r = tb ? tb.getBoundingClientRect() : null;
+    if (r) { el.style.left = Math.round(r.left + r.width / 2) + 'px'; el.style.top = Math.round(r.bottom - 12) + 'px'; }
+    const tiles = st.ids.map(tileLabel).join(', ');
+    el.replaceChildren(h('b', { text: (i + 1) + '/' + n }), h('span', { text: t(st.kind === 'hand' ? 'rpHand' : 'rpMove', { name, tiles }) }));
+  }
+  function startReplay(plan, p) {
+    stopReplay();
+    replay = { key: roundKey(), p, steps: plan.steps, total: plan.total, t0: performance.now(), timers: [] };
+    FX.hold(plan.total + 200);
+    // glows still running on these tiles would scale them off their path
+    plan.steps.forEach(st => st.ids.forEach(id => marks.tiles.delete(id)));
+    const who = S.view.players[p], name = who ? who.name : '';
+    const n = plan.steps.length;
+    plan.steps.forEach((st, i) => {
+      replay.timers.push(setTimeout(() => {
+        replayCaption(st, i, n, name);
+        if (st.kind === 'hand') SFX.whoosh(); else SFX.steal();
+        // a light trail from where the step starts to where it lands
+        const srcCell = st.kind === 'hand' ? null : document.querySelector('[data-tc="' + st.from[0][0] + ',' + st.from[0][1] + '"]');
+        const a = st.kind === 'hand' ? chipRect(p) : srcCell ? srcCell.getBoundingClientRect() : null;
+        const b = restRect(st.ids[0]);
+        if (a && b) FX.P.arc({ x: a.left + a.width / 2, y: a.top + a.height / 2 }, { x: b.left + b.width / 2, y: b.top + b.height / 2 }, st.kind === 'hand' ? FX.TONE.gold : FX.TONE.violet, st.fly, 0);
+      }, st.at));
+      // the landing glow starts when the tile lands (a mark set ahead would hold its first frame meanwhile)
+      replay.timers.push(setTimeout(() => { SFX.place(i); st.ids.forEach(id => markTile(id, 'fx-land')); }, st.at + st.fly - 60));
+    });
+    replay.timers.push(setTimeout(() => {
+      const cap = document.querySelector('.rp-cap');
+      if (cap) { cap.classList.add('out'); setTimeout(() => cap.remove(), 260); }
+      replay = null;
+      render();     // the replay button comes back
+    }, plan.total + 400));
+  }
+  /** Put the replay on the tiles just drawn. Returns the tiles it animates (the plain slide skips them). */
+  function runReplay() {
+    const skip = new Set(), R = replay;
+    if (!R || R.key !== roundKey()) return skip;
+    const el0 = performance.now() - R.t0;
+    const g = $('.tgrid');
+    if (!g || el0 > R.total) return skip;
+    const gr = g.getBoundingClientRect(), scale = g.offsetWidth ? gr.width / g.offsetWidth : 1;
+    const chip = chipRect(R.p);
+    const jobs = [];
+    // measure everything, then animate
+    R.steps.forEach(st => st.ids.forEach((id, k) => {
+      const el = g.querySelector('.tile[data-tile="' + id + '"]');
+      if (!el) return;
+      skip.add(id);
+      if (st.at + st.fly - el0 <= 0) return;
+      const cell = el.closest('.tcell');
+      let dx = 0, dy = 0;
+      if (st.kind === 'move') {
+        const old = g.querySelector('[data-tc="' + st.from[k][0] + ',' + st.from[k][1] + '"]');
+        if (!old || !cell) return;
+        dx = old.offsetLeft - cell.offsetLeft; dy = old.offsetTop - cell.offsetTop;
+      } else {
+        if (!chip) return;
+        const r = el.getBoundingClientRect();
+        dx = (chip.left + chip.width / 2 - (r.left + r.width / 2)) / scale; dy = (chip.top + chip.height / 2 - (r.top + r.height / 2)) / scale;
+      }
+      jobs.push([el, cell, dx, dy, st]);
+    }));
+    jobs.forEach(([el, cell, dx, dy, st]) => {
+      const delay = st.at - el0;     // negative: this step is already under way
+      const kf = st.kind === 'hand'
+        ? [{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.4) rotate(-12deg)', opacity: 0 },
+          { transform: 'translate(' + (dx * 0.4) + 'px,' + (dy * 0.4 - 30) + 'px) scale(1.14) rotate(3deg)', opacity: 1, offset: 0.55 },
+          { transform: 'none', opacity: 1 }]
+        : [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' },
+          { transform: 'translate(' + (dx * 0.45) + 'px,' + (dy * 0.45 - 18) + 'px) scale(1.14)', offset: 0.5 },
+          { transform: 'none' }];
+      el.animate(kf, { duration: st.fly, delay, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.3,1)' });
+      // above the other cells while it flies
+      if (cell) cell.animate([{ zIndex: 40 }, { zIndex: 40 }], { duration: st.fly, delay });
+    });
+    // where moved tiles came from
+    R.steps.forEach(st => {
+      if (st.kind !== 'move') return;
+      const d = st.at - el0;
+      if (d + 1100 < 0) return;
+      st.from.forEach(([r, c]) => g.append(h('div', { class: 'rp-from', 'aria-hidden': 'true', style: { gridRow: String(r + 1), gridColumn: String(c + 1), animationDelay: Math.round(d) + 'ms' } })));
+    });
+    return skip;
+  }
+  function replayButton() {
+    const v = S.view, L = S.lastReplay;
+    if (replay || !L || !v.lastMove || v.lastMove.k !== 'play' || L.tn !== v.lastMove.tn || L.key !== roundKey() || FX.tier() === 0) return null;
+    return h('button', { type: 'button', class: 'btn small ghost', id: 'replay-move', text: t('rpAgain'), onclick: () => { startReplay(L.plan, L.p); renderNow(); } });
+  }
+
   /**
    * Tiles slide from where they were to where they are now (FLIP). Tiles new
    * to the screen fly in: drawn and dealt tiles from the pool, another
-   * player's tiles from their name chip.
+   * player's tiles from their name chip (as a step-by-step replay).
    */
   function animateTiles(before) {
     const deal = S.dealing; S.dealing = false;
     const mv = S.pendingMove;
+    if (mv && mv.k === 'play' && mv.p !== S.meIdx && before.size && S.moveFromGrid && S.shownGrid) {
+      const plan = planReplay(S.moveFromGrid, S.shownGrid);
+      if (plan.steps.length) { S.lastReplay = { tn: mv.tn, key: roundKey(), p: mv.p, plan }; startReplay(plan, mv.p); }
+    } else if (mv || deal) stopReplay();
+    const skip = runReplay();
     const chip = mv && mv.k === 'play' && mv.p !== S.meIdx ? chipRect(mv.p) : null;
     const poolEl = $('.pool');
     const pool = poolEl ? poolEl.getBoundingClientRect() : null;
@@ -1001,6 +1140,7 @@
     document.querySelectorAll('.game .tile[data-tile]').forEach(el => { const r = el.getBoundingClientRect(); if (r.width) items.push([el, r]); });
     items.forEach(([el, r]) => {
       const id = +el.dataset.tile;
+      if (skip.has(id)) return;
       let b = deal ? null : before.get(id);
       if (from && from.id === id) b = from.rect;
       if (b) {
@@ -1111,8 +1251,10 @@
     let wait = 0;
     if (S.pendingMove) {
       const mv = S.pendingMove; S.pendingMove = null;
-      FX.playMove(mv, fxCtx(mv, before));
-      wait = mv.k === 'play' ? (mv.p === S.meIdx ? 650 : 1150) : 380;
+      const ctx = fxCtx(mv, before);
+      if (replay && mv.k === 'play' && mv.p === replay.p) { ctx.delay = Math.max(0, replay.total - (performance.now() - replay.t0)); ctx.replayed = true; }
+      FX.playMove(mv, ctx);
+      wait = mv.k === 'play' ? (mv.p === S.meIdx ? 650 : 1150 + (ctx.delay || 0)) : 380;
     }
     if (S.dealt) { S.dealt = false; wait = Math.max(wait, 900); }
     if (S.pendingDrop) {
@@ -1391,6 +1533,8 @@
       } else if (curr) status.append(h('span', { text: t('waitingFor', { name: curr.name }) }));
       const last = v.log[v.log.length - 1];
       if (last) status.append(h('span', { class: 'logline', text: '· ' + logText(last) }));
+      const again = replayButton();
+      if (again) status.append(again);
     }
     if (S.mode === 'client' && !S.hostSeen) status.append(h('span', { class: 'banner', text: t('hostOffline') }));
     if (S.meIdx < 0) status.append(h('span', { class: 'banner', text: t('spectating') }));
