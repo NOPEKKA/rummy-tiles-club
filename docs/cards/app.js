@@ -89,4 +89,4 @@ addEventListener('keydown',e=>{
   if(t&&!t.disabled){e.preventDefault();t.click()}
 });
 sndLabel();lobby();
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// service worker ของทั้งเว็บลงทะเบียนใน ../install.js

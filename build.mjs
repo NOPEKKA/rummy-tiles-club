@@ -44,9 +44,11 @@ writeFileSync(join(here, 'dist', 'test.html'), head + '</head><body>' + artifact
 // the word list stays a separate file that only Word Crossword fetches
 mkdirSync(join(here, 'docs'), { recursive: true });
 const site = page.replace('<div id="app"></div>', () => '<div id="app"></div>\n<script src="firebase-config.js"></script>\n'
+  + '<script src="install.js"></script>\n'
   + `<script>window.RK_WORDS_URL = 'words.js?v=${wordsTag}'; window.RK_CARDS_URL = 'cards/';</script>`);
 writeFileSync(join(here, 'docs', 'index.html'),
   head + '<meta name="description" content="Three tile games for 2–4 players: Rummikub-style Rummy, Math Crossword and Word Crossword. Play friends online or practise against bots.">'
+  + '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Tiles Club">'
   + '<meta name="theme-color" content="#163a33"><style>html{color-scheme:dark}</style></head><body>' + site + '</body></html>\n');
 writeFileSync(join(here, 'docs', 'words.js'), wordsJs);
 // Card games: a page of their own on the same site, sharing the room code (net.js, netfb.js) and Firebase config
@@ -56,4 +58,13 @@ for (const f of ['net.js', 'netfb.js']) copyFileSync(join(here, 'src', f), join(
 const cfgPath = join(here, 'docs', 'firebase-config.js');
 if (!existsSync(cfgPath)) writeFileSync(cfgPath, readFileSync(join(here, 'firebase-config.example.js'), 'utf8'));
 writeFileSync(join(here, 'docs', '.nojekyll'), '');
+// Installable app: manifest, icons and a service worker at the site root (covers cards/ too)
+const pwa = f => join(here, 'src', 'pwa', f);
+for (const f of ['manifest.webmanifest', 'install.js', 'icon-180.png', 'icon-192.png', 'icon-512.png']) copyFileSync(pwa(f), join(here, 'docs', f));
+const offline = ['./', 'index.html', 'firebase-config.js', 'words.js', 'install.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'cards/',
+  ...readdirSync(join(here, 'docs', 'cards')).filter(f => f !== 'sw.js').map(f => 'cards/' + f)];
+const version = createHash('sha256');
+for (const f of offline) if (!f.endsWith('/')) version.update(readFileSync(join(here, 'docs', f)));
+writeFileSync(join(here, 'docs', 'sw.js'), readFileSync(pwa('sw.js'), 'utf8')
+  .replace('/*@VERSION*/', version.digest('hex').slice(0, 10)).replace('/*@FILES*/[]', JSON.stringify(offline)));
 console.log('built', (page.length / 1024).toFixed(1) + ' KiB page, ' + (wordsJs.length / 1024).toFixed(1) + ' KiB word list (' + words.length + ' words)');

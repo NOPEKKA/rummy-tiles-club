@@ -1380,6 +1380,11 @@
     // card games live on their own page of the same site (not part of the claude.ai single-file build)
     if (CARDS_URL) panel.append(h('a', { class: 'mbtn cards-link', id: 'open-cards', href: CARDS_URL },
       h('span', { class: 'mb-t', text: t('cardGames') }), h('span', { class: 'mb-s', text: t('cardGamesSub') })));
+    // install as an app (GitHub Pages only)
+    if (window.RKInstall && !window.RKInstall.standalone()) {
+      const ib = h('button', { type: 'button', class: 'mbtn ghost', id: 'install-app' }, h('span', { class: 'mb-t', text: t('installApp') }));
+      panel.append(window.RKInstall.watch(ib));
+    }
     let tables = null;
     if (online && Net.lobby.length) {
       tables = h('section', { class: 'menu-tables' }, h('span', { class: 'label', text: t('openTables') }),

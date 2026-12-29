@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Three tile games for 2–4 players: Rummikub-style Rummy, Math Crossword and Word Crossword. Play friends online or practise against bots."><meta name="theme-color" content="#163a33"><style>html{color-scheme:dark}</style></head><body><title>Rummy Tiles Club</title>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Three tile games for 2–4 players: Rummikub-style Rummy, Math Crossword and Word Crossword. Play friends online or practise against bots."><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Tiles Club"><meta name="theme-color" content="#163a33"><style>html{color-scheme:dark}</style></head><body><title>Rummy Tiles Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Cinzel:wght@700;900&family=Playfair+Display:wght@800;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
@@ -832,6 +832,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
+<script src="install.js"></script>
 <script>window.RK_WORDS_URL = 'words.js?v=fba9dced99'; window.RK_CARDS_URL = 'cards/';</script>
 <script>
 // ---- config.js ----
@@ -3756,7 +3757,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
       log_start: 'เริ่มรอบ — {name} ลงก่อน', log_play: '{name} ลงไพ่ {n} ใบ', log_meld: '{name} ลงแรก {n} ใบ ({v} แต้ม)', log_draw: '{name} จั่วไพ่', log_pass: '{name} ผ่าน (กองหมด)', log_skip: 'โฮสต์ข้ามตา {name}', log_win: '{name} ชนะรอบนี้', log_join: '{name} เข้าโต๊ะ',
       r_short: 'ชุดต้องมีอย่างน้อย 3 ใบ', r_duplicate: 'มีไพ่ซ้ำ', r_mixed: 'ไม่ใช่ชุดหรือเรียง', r_long: 'ยาวเกิน 13 ใบ', r_malformed: 'ข้อมูลไม่ถูกต้อง', r_table_tile_taken: 'ไพ่บนโต๊ะหายไป', r_no_tiles: 'ต้องลงไพ่จากมืออย่างน้อย 1 ใบ', r_not_your_tile: 'มีไพ่ที่ไม่ใช่ของคุณ', r_invalid_set: 'มีชุดที่ไม่ถูกต้อง', r_meld_touches_table: 'ตาลงแรกแตะชุดเดิมบนโต๊ะไม่ได้', r_meld_too_low: 'ลงแรกต้องได้ {min} แต้มขึ้นไป', r_not_your_turn: 'ยังไม่ถึงตาคุณ', r_stale: 'โต๊ะเปลี่ยนไปแล้ว ลองใหม่อีกครั้ง', r_not_playing: 'เกมยังไม่เริ่ม', r_host_only: 'เฉพาะโฮสต์', r_no_player: 'ไม่พบผู้เล่น', r_full: 'โต๊ะเต็มแล้ว (4 คน)', r_in_progress: 'เกมกำลังเล่นอยู่ เข้าร่วมได้เมื่อจบรอบ', r_need_players: 'ต้องมีอย่างน้อย 2 คน', r_not_permitted: 'บัญชีนี้ไม่มีสิทธิ์ส่งการเล่น ขอให้เจ้าของแชร์แบบ Contributor', r_no_room: 'ยังเชื่อมต่อห้องไม่ได้', r_bad_code: 'รหัสโต๊ะต้องเป็นตัวอักษรหรือตัวเลข 4 ตัว', r_no_host: 'ไม่พบโต๊ะนี้ หรือโฮสต์ออฟไลน์อยู่', r_taken: 'โต๊ะนี้มีโฮสต์คนอื่นแล้ว (โฮสต์เดิมปิดแท็บไป) เปิดโต๊ะใหม่ได้เลย',
       offNoConfig: 'ยังไม่ได้ตั้งค่า Firebase ตอนนี้เล่นกับบอทได้ก่อน (วิธีตั้งอยู่ใน README)', offFbAuth: 'Firebase ยังไม่ได้เปิด Anonymous sign-in', offFbError: 'ต่อ Firebase ไม่ได้ ตรวจ databaseURL และ Rules อีกครั้ง',
-      cardGames: 'เกมไพ่', cardGamesSub: 'ป็อกเด้ง ดัมมี่ โป๊กเกอร์ และอีก 3 เกม', settings: 'ตั้งค่า', botsN: 'บอท {n} ตัว', onlineOffShort: 'เล่นออนไลน์ได้เมื่อเปิดหน้านี้ใน claude.ai',
+      installApp: 'ติดตั้งลงเครื่อง', cardGames: 'เกมไพ่', cardGamesSub: 'ป็อกเด้ง ดัมมี่ โป๊กเกอร์ และอีก 3 เกม', settings: 'ตั้งค่า', botsN: 'บอท {n} ตัว', onlineOffShort: 'เล่นออนไลน์ได้เมื่อเปิดหน้านี้ใน claude.ai',
       turnBanner: 'ถึงตาคุณแล้ว!', turnSub: 'ลากไพ่ลงโต๊ะ หรือจั่ว 1 ใบ', turnSubMeld: 'ลงแรกให้ได้ {min} แต้ม หรือจั่ว 1 ใบ',
       fxCombo: 'คอมโบ ×{n}', fxMega: 'เมก้าคอมโบ ×{n}!', fxSteal: 'ขโมยไพ่มาต่อ!', fxStealTag: 'ขโมย!', fxJoker: 'ชิงโจ๊กเกอร์!',
       fxLong: 'เรียงยาว {n} ใบ!', fxWrap: 'ข้ามวง 13 → 1!', fxGroup4: 'ครบสี่สี!', fxMeld: 'ลงแรก {n} แต้ม', fxExtend: 'ต่อ +{n}', fxExtendBig: 'ต่อไพ่!', fxWin: 'ชนะ!',
@@ -3859,7 +3860,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
       log_start: 'Round started — {name} goes first', log_play: '{name} played {n} tiles', log_meld: '{name} opened with {n} tiles ({v} pts)', log_draw: '{name} drew', log_pass: '{name} passed (pool empty)', log_skip: 'Host skipped {name}', log_win: '{name} won the round', log_join: '{name} joined',
       r_short: 'A set needs at least 3 tiles', r_duplicate: 'Duplicate tile', r_mixed: 'Not a group or a run', r_long: 'Longer than 13', r_malformed: 'Malformed move', r_table_tile_taken: 'A table tile went missing', r_no_tiles: 'Play at least one tile from your hand', r_not_your_tile: 'That tile isn’t yours', r_invalid_set: 'Some sets are invalid', r_meld_touches_table: 'First meld can’t change table sets', r_meld_too_low: 'First meld needs {min}+ points', r_not_your_turn: 'Not your turn', r_stale: 'The table changed. Try again.', r_not_playing: 'The game hasn’t started', r_host_only: 'Host only', r_no_player: 'Player not found', r_full: 'Table is full (4 players)', r_in_progress: 'Game in progress. You can join when the round ends.', r_need_players: 'Needs at least 2 players', r_not_permitted: 'This account can’t send moves. Ask the owner to share as Contributor.', r_no_room: 'Not connected to the room yet', r_bad_code: 'A table code is 4 letters or digits', r_no_host: 'Table not found, or its host is offline', r_taken: 'This table belongs to another host now (the original tab was closed). Open a new table.',
       offNoConfig: 'Firebase isn’t set up yet. You can play bots meanwhile (setup steps are in the README).', offFbAuth: 'Firebase: turn on Anonymous sign-in', offFbError: 'Can’t reach Firebase. Check the databaseURL and Rules.',
-      cardGames: 'Card games', cardGamesSub: 'Pok Deng, Dummy, Poker and 3 more (Thai)', settings: 'Settings', botsN: '{n} bots', onlineOffShort: 'Online play works when this page is open on claude.ai',
+      installApp: 'Install on this device', cardGames: 'Card games', cardGamesSub: 'Pok Deng, Dummy, Poker and 3 more (Thai)', settings: 'Settings', botsN: '{n} bots', onlineOffShort: 'Online play works when this page is open on claude.ai',
       turnBanner: 'Your turn!', turnSub: 'Lay tiles on the table, or draw one', turnSubMeld: 'Open with {min} points, or draw one',
       fxCombo: 'Combo ×{n}', fxMega: 'Mega combo ×{n}!', fxSteal: 'Stolen and reused!', fxStealTag: 'Stolen!', fxJoker: 'Joker grabbed!',
       fxLong: 'Run of {n}!', fxWrap: 'Round the bend 13 → 1!', fxGroup4: 'All four colours!', fxMeld: 'Opened with {n}', fxExtend: '+{n}', fxExtendBig: 'Extended!', fxWin: 'Victory!',
@@ -7092,6 +7093,11 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
     // card games live on their own page of the same site (not part of the claude.ai single-file build)
     if (CARDS_URL) panel.append(h('a', { class: 'mbtn cards-link', id: 'open-cards', href: CARDS_URL },
       h('span', { class: 'mb-t', text: t('cardGames') }), h('span', { class: 'mb-s', text: t('cardGamesSub') })));
+    // install as an app (GitHub Pages only)
+    if (window.RKInstall && !window.RKInstall.standalone()) {
+      const ib = h('button', { type: 'button', class: 'mbtn ghost', id: 'install-app' }, h('span', { class: 'mb-t', text: t('installApp') }));
+      panel.append(window.RKInstall.watch(ib));
+    }
     let tables = null;
     if (online && Net.lobby.length) {
       tables = h('section', { class: 'menu-tables' }, h('span', { class: 'label', text: t('openTables') }),
