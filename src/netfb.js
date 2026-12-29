@@ -14,6 +14,7 @@
 // "who sent this" can't be faked (the job msg.by does in the claude.ai room).
 (function (root) {
   'use strict';
+  const OTHER_G = /^(math|word|pd|kk|pk|bj|mx|dm)$/;   // ids that share the room list
   const SDK_VERSION = '10.12.2';
   const CODE_RE = /^[a-z0-9]{4}$/;
 
@@ -67,7 +68,7 @@
         const x = all[code];
         if (!CODE_RE.test(code) || !x || x.uid === uid) return;
         if (typeof x.ts === 'number' && now - x.ts > 6 * 3600e3) return;   // forgotten tables
-        list.push({ code, host: String(x.host || '').slice(0, 16), n: Number(x.n) || 1, st: x.st === 'playing' ? 'playing' : x.st === 'ended' ? 'ended' : 'lobby', g: x.g === 'math' || x.g === 'word' ? x.g : 'rummy' });
+        list.push({ code, host: String(x.host || '').slice(0, 16), n: Number(x.n) || 1, st: x.st === 'playing' ? 'playing' : x.st === 'ended' ? 'ended' : 'lobby', g: OTHER_G.test(x.g) ? x.g : 'rummy' });
       });
       Net.lobby = list;
       onChange();
@@ -89,7 +90,7 @@
       try {
         const r = R('lobby/' + info.code);
         if (!lobbyOn) { lobbyOn = true; fb.onDisconnect(r).remove(); }
-        await fb.set(r, { uid, host: String(info.host || '').slice(0, 16), n: info.n, st: info.st, g: info.g === 'math' || info.g === 'word' ? info.g : 'rummy', ts: fb.serverTimestamp() });
+        await fb.set(r, { uid, host: String(info.host || '').slice(0, 16), n: info.n, st: info.st, g: OTHER_G.test(info.g) ? info.g : 'rummy', ts: fb.serverTimestamp() });
       } catch (e) { /* the lobby is best-effort */ }
     };
 

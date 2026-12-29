@@ -3,6 +3,7 @@
 // (ECDH P-256 → AES-GCM), so only the host and the owner can read a hand.
 (function (root) {
   'use strict';
+  const OTHER_G = /^(math|word|pd|kk|pk|bj|mx|dm)$/;   // ids that share the room list
 
   const TOPICS = { hello: 'rk.hello', act: 'rk.act', state: 'rk.state', err: 'rk.err' };
 
@@ -87,7 +88,7 @@
           ch.peers.forEach(p => {
             const pr = p.presence || {};
             if (typeof pr.tbl === 'string' && /^[a-z0-9]{4}$/.test(pr.tbl) && !p.sameTab) {
-              seen.set(pr.tbl, { code: pr.tbl, host: String(pr.hn || '').slice(0, 16), n: Number(pr.n) || 1, st: pr.st === 'playing' ? 'playing' : pr.st === 'ended' ? 'ended' : 'lobby', g: pr.g === 'math' || pr.g === 'word' ? pr.g : 'rummy' });
+              seen.set(pr.tbl, { code: pr.tbl, host: String(pr.hn || '').slice(0, 16), n: Number(pr.n) || 1, st: pr.st === 'playing' ? 'playing' : pr.st === 'ended' ? 'ended' : 'lobby', g: OTHER_G.test(pr.g) ? pr.g : 'rummy' });
             }
           });
           this.lobby = [...seen.values()];

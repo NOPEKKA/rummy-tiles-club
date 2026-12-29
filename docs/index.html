@@ -826,10 +826,13 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
   .mtimer.low, .mcell.start .star, .mtile.draft.open, .menu-fan .mtile, .mcur { animation: none !important; }
 }
 
+/* link to the card games page */
+.cards-link { text-decoration: none; box-sizing: border-box; }
+
 </style>
 <div id="app"></div>
 <script src="firebase-config.js"></script>
-<script>window.RK_WORDS_URL = 'words.js?v=151a1c97fe';</script>
+<script>window.RK_WORDS_URL = 'words.js?v=fba9dced99'; window.RK_CARDS_URL = 'cards/';</script>
 <script>
 // ---- config.js ----
 // Board configuration: the player's personal rack layout and look.
@@ -3753,7 +3756,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
       log_start: 'เริ่มรอบ — {name} ลงก่อน', log_play: '{name} ลงไพ่ {n} ใบ', log_meld: '{name} ลงแรก {n} ใบ ({v} แต้ม)', log_draw: '{name} จั่วไพ่', log_pass: '{name} ผ่าน (กองหมด)', log_skip: 'โฮสต์ข้ามตา {name}', log_win: '{name} ชนะรอบนี้', log_join: '{name} เข้าโต๊ะ',
       r_short: 'ชุดต้องมีอย่างน้อย 3 ใบ', r_duplicate: 'มีไพ่ซ้ำ', r_mixed: 'ไม่ใช่ชุดหรือเรียง', r_long: 'ยาวเกิน 13 ใบ', r_malformed: 'ข้อมูลไม่ถูกต้อง', r_table_tile_taken: 'ไพ่บนโต๊ะหายไป', r_no_tiles: 'ต้องลงไพ่จากมืออย่างน้อย 1 ใบ', r_not_your_tile: 'มีไพ่ที่ไม่ใช่ของคุณ', r_invalid_set: 'มีชุดที่ไม่ถูกต้อง', r_meld_touches_table: 'ตาลงแรกแตะชุดเดิมบนโต๊ะไม่ได้', r_meld_too_low: 'ลงแรกต้องได้ {min} แต้มขึ้นไป', r_not_your_turn: 'ยังไม่ถึงตาคุณ', r_stale: 'โต๊ะเปลี่ยนไปแล้ว ลองใหม่อีกครั้ง', r_not_playing: 'เกมยังไม่เริ่ม', r_host_only: 'เฉพาะโฮสต์', r_no_player: 'ไม่พบผู้เล่น', r_full: 'โต๊ะเต็มแล้ว (4 คน)', r_in_progress: 'เกมกำลังเล่นอยู่ เข้าร่วมได้เมื่อจบรอบ', r_need_players: 'ต้องมีอย่างน้อย 2 คน', r_not_permitted: 'บัญชีนี้ไม่มีสิทธิ์ส่งการเล่น ขอให้เจ้าของแชร์แบบ Contributor', r_no_room: 'ยังเชื่อมต่อห้องไม่ได้', r_bad_code: 'รหัสโต๊ะต้องเป็นตัวอักษรหรือตัวเลข 4 ตัว', r_no_host: 'ไม่พบโต๊ะนี้ หรือโฮสต์ออฟไลน์อยู่', r_taken: 'โต๊ะนี้มีโฮสต์คนอื่นแล้ว (โฮสต์เดิมปิดแท็บไป) เปิดโต๊ะใหม่ได้เลย',
       offNoConfig: 'ยังไม่ได้ตั้งค่า Firebase ตอนนี้เล่นกับบอทได้ก่อน (วิธีตั้งอยู่ใน README)', offFbAuth: 'Firebase ยังไม่ได้เปิด Anonymous sign-in', offFbError: 'ต่อ Firebase ไม่ได้ ตรวจ databaseURL และ Rules อีกครั้ง',
-      settings: 'ตั้งค่า', botsN: 'บอท {n} ตัว', onlineOffShort: 'เล่นออนไลน์ได้เมื่อเปิดหน้านี้ใน claude.ai',
+      cardGames: 'เกมไพ่', cardGamesSub: 'ป็อกเด้ง ดัมมี่ โป๊กเกอร์ และอีก 3 เกม', settings: 'ตั้งค่า', botsN: 'บอท {n} ตัว', onlineOffShort: 'เล่นออนไลน์ได้เมื่อเปิดหน้านี้ใน claude.ai',
       turnBanner: 'ถึงตาคุณแล้ว!', turnSub: 'ลากไพ่ลงโต๊ะ หรือจั่ว 1 ใบ', turnSubMeld: 'ลงแรกให้ได้ {min} แต้ม หรือจั่ว 1 ใบ',
       fxCombo: 'คอมโบ ×{n}', fxMega: 'เมก้าคอมโบ ×{n}!', fxSteal: 'ขโมยไพ่มาต่อ!', fxStealTag: 'ขโมย!', fxJoker: 'ชิงโจ๊กเกอร์!',
       fxLong: 'เรียงยาว {n} ใบ!', fxWrap: 'ข้ามวง 13 → 1!', fxGroup4: 'ครบสี่สี!', fxMeld: 'ลงแรก {n} แต้ม', fxExtend: 'ต่อ +{n}', fxExtendBig: 'ต่อไพ่!', fxWin: 'ชนะ!',
@@ -3856,7 +3859,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
       log_start: 'Round started — {name} goes first', log_play: '{name} played {n} tiles', log_meld: '{name} opened with {n} tiles ({v} pts)', log_draw: '{name} drew', log_pass: '{name} passed (pool empty)', log_skip: 'Host skipped {name}', log_win: '{name} won the round', log_join: '{name} joined',
       r_short: 'A set needs at least 3 tiles', r_duplicate: 'Duplicate tile', r_mixed: 'Not a group or a run', r_long: 'Longer than 13', r_malformed: 'Malformed move', r_table_tile_taken: 'A table tile went missing', r_no_tiles: 'Play at least one tile from your hand', r_not_your_tile: 'That tile isn’t yours', r_invalid_set: 'Some sets are invalid', r_meld_touches_table: 'First meld can’t change table sets', r_meld_too_low: 'First meld needs {min}+ points', r_not_your_turn: 'Not your turn', r_stale: 'The table changed. Try again.', r_not_playing: 'The game hasn’t started', r_host_only: 'Host only', r_no_player: 'Player not found', r_full: 'Table is full (4 players)', r_in_progress: 'Game in progress. You can join when the round ends.', r_need_players: 'Needs at least 2 players', r_not_permitted: 'This account can’t send moves. Ask the owner to share as Contributor.', r_no_room: 'Not connected to the room yet', r_bad_code: 'A table code is 4 letters or digits', r_no_host: 'Table not found, or its host is offline', r_taken: 'This table belongs to another host now (the original tab was closed). Open a new table.',
       offNoConfig: 'Firebase isn’t set up yet. You can play bots meanwhile (setup steps are in the README).', offFbAuth: 'Firebase: turn on Anonymous sign-in', offFbError: 'Can’t reach Firebase. Check the databaseURL and Rules.',
-      settings: 'Settings', botsN: '{n} bots', onlineOffShort: 'Online play works when this page is open on claude.ai',
+      cardGames: 'Card games', cardGamesSub: 'Pok Deng, Dummy, Poker and 3 more (Thai)', settings: 'Settings', botsN: '{n} bots', onlineOffShort: 'Online play works when this page is open on claude.ai',
       turnBanner: 'Your turn!', turnSub: 'Lay tiles on the table, or draw one', turnSubMeld: 'Open with {min} points, or draw one',
       fxCombo: 'Combo ×{n}', fxMega: 'Mega combo ×{n}!', fxSteal: 'Stolen and reused!', fxStealTag: 'Stolen!', fxJoker: 'Joker grabbed!',
       fxLong: 'Run of {n}!', fxWrap: 'Round the bend 13 → 1!', fxGroup4: 'All four colours!', fxMeld: 'Opened with {n}', fxExtend: '+{n}', fxExtendBig: 'Extended!', fxWin: 'Victory!',
@@ -4509,6 +4512,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
 // (ECDH P-256 → AES-GCM), so only the host and the owner can read a hand.
 (function (root) {
   'use strict';
+  const OTHER_G = /^(math|word|pd|kk|pk|bj|mx|dm)$/;   // ids that share the room list
 
   const TOPICS = { hello: 'rk.hello', act: 'rk.act', state: 'rk.state', err: 'rk.err' };
 
@@ -4593,7 +4597,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
           ch.peers.forEach(p => {
             const pr = p.presence || {};
             if (typeof pr.tbl === 'string' && /^[a-z0-9]{4}$/.test(pr.tbl) && !p.sameTab) {
-              seen.set(pr.tbl, { code: pr.tbl, host: String(pr.hn || '').slice(0, 16), n: Number(pr.n) || 1, st: pr.st === 'playing' ? 'playing' : pr.st === 'ended' ? 'ended' : 'lobby', g: pr.g === 'math' || pr.g === 'word' ? pr.g : 'rummy' });
+              seen.set(pr.tbl, { code: pr.tbl, host: String(pr.hn || '').slice(0, 16), n: Number(pr.n) || 1, st: pr.st === 'playing' ? 'playing' : pr.st === 'ended' ? 'ended' : 'lobby', g: OTHER_G.test(pr.g) ? pr.g : 'rummy' });
             }
           });
           this.lobby = [...seen.values()];
@@ -4689,6 +4693,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
 // "who sent this" can't be faked (the job msg.by does in the claude.ai room).
 (function (root) {
   'use strict';
+  const OTHER_G = /^(math|word|pd|kk|pk|bj|mx|dm)$/;   // ids that share the room list
   const SDK_VERSION = '10.12.2';
   const CODE_RE = /^[a-z0-9]{4}$/;
 
@@ -4742,7 +4747,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
         const x = all[code];
         if (!CODE_RE.test(code) || !x || x.uid === uid) return;
         if (typeof x.ts === 'number' && now - x.ts > 6 * 3600e3) return;   // forgotten tables
-        list.push({ code, host: String(x.host || '').slice(0, 16), n: Number(x.n) || 1, st: x.st === 'playing' ? 'playing' : x.st === 'ended' ? 'ended' : 'lobby', g: x.g === 'math' || x.g === 'word' ? x.g : 'rummy' });
+        list.push({ code, host: String(x.host || '').slice(0, 16), n: Number(x.n) || 1, st: x.st === 'playing' ? 'playing' : x.st === 'ended' ? 'ended' : 'lobby', g: OTHER_G.test(x.g) ? x.g : 'rummy' });
       });
       Net.lobby = list;
       onChange();
@@ -4764,7 +4769,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
       try {
         const r = R('lobby/' + info.code);
         if (!lobbyOn) { lobbyOn = true; fb.onDisconnect(r).remove(); }
-        await fb.set(r, { uid, host: String(info.host || '').slice(0, 16), n: info.n, st: info.st, g: info.g === 'math' || info.g === 'word' ? info.g : 'rummy', ts: fb.serverTimestamp() });
+        await fb.set(r, { uid, host: String(info.host || '').slice(0, 16), n: info.n, st: info.st, g: OTHER_G.test(info.g) ? info.g : 'rummy', ts: fb.serverTimestamp() });
       } catch (e) { /* the lobby is best-effort */ }
     };
 
@@ -5835,6 +5840,9 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
     word: { Host: WH, encodeHand: WH.encodeHand, decodeHand: WH.decodeHand, encodeAct: WH.encodeAct, decodeAct: WH.decodeAct, ready: () => Words.load(), isReady: () => WR.hasDict() }
   };
   const GAME_IDS = ['rummy', 'math', 'word'];
+  const CARD_NAMES = { pd: 'ป็อกเด้ง', kk: 'เก้าเก', pk: 'โป๊กเกอร์', bj: 'แบล็กแจ็ก', mx: 'ผสมสิบ', dm: 'ดัมมี่' };
+  const CARDS_URL = window.RK_CARDS_URL || '';
+  function toCards(code) { if (CARDS_URL) location.href = CARDS_URL + '#join=' + code; }
   const gameOf = G => (G && (G.game === 'math' || G.game === 'word') ? G.game : 'rummy');
   const GM = () => GAMES[S.gameId] || GAMES.rummy;
   const GH = () => GM().Host;
@@ -6175,6 +6183,7 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
     if (S.mode !== 'client' || !d || typeof d !== 'object') return;
     const sender = Net.senderId(msg);
     if (d.h !== sender) return;                       // only a table's host speaks for it
+    if (CARD_NAMES[d.g]) { toCards(S.code); return; } // that code is a card room
     if (S.hostId && S.hostId !== sender) return;
     if (S.view && d.v < S.view.v) return;
     S.hostId = sender; S.hostSeen = true;
@@ -7080,13 +7089,16 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
         h('button', { type: 'button', class: 'mbtn join', id: 'join-btn', disabled: !online, onclick: () => joinOnline(codeIn.value) }, h('span', { class: 'mb-t', text: t('join') }))),
       settingsB,
       Net.state === 'init' ? h('p', { class: 'note center', text: t('connecting') }) : (!online ? h('p', { class: 'note center', text: t({ 'no-config': 'offNoConfig', 'fb-auth': 'offFbAuth', 'fb-error': 'offFbError' }[Net.reason] || 'onlineOffShort') }) : null));
+    // card games live on their own page of the same site (not part of the claude.ai single-file build)
+    if (CARDS_URL) panel.append(h('a', { class: 'mbtn cards-link', id: 'open-cards', href: CARDS_URL },
+      h('span', { class: 'mb-t', text: t('cardGames') }), h('span', { class: 'mb-s', text: t('cardGamesSub') })));
     let tables = null;
     if (online && Net.lobby.length) {
       tables = h('section', { class: 'menu-tables' }, h('span', { class: 'label', text: t('openTables') }),
         Net.lobby.map(x => h('div', { class: 'table-item' },
           h('span', { class: 'code', text: x.code }),
-          h('span', { class: 'meta', text: gameName(x.g) + ' · ' + x.host + ' · ' + x.n + '/4' + (x.st === 'playing' ? ' · ▶' : '') }),
-          h('button', { type: 'button', class: 'btn small', text: t('join'), onclick: () => joinOnline(x.code) }))));
+          h('span', { class: 'meta', text: (CARD_NAMES[x.g] || gameName(x.g)) + ' · ' + x.host + ' · ' + x.n + (CARD_NAMES[x.g] ? '' : '/4') + (x.st === 'playing' ? ' · ▶' : '') }),
+          h('button', { type: 'button', class: 'btn small', text: t('join'), onclick: () => (CARD_NAMES[x.g] ? toCards(x.code) : joinOnline(x.code)) }))));
     }
     return h('div', { class: 'menu' },
       h('div', { class: 'menu-motes', 'aria-hidden': 'true' }, Array.from({ length: 16 }, (_, i) => h('i', { style: { '--k': String(i) } }))),
@@ -7712,6 +7724,13 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
   FX.measureHz().then(hz => { S.displayHz = hz; if (S.settings) renderSettings(); });
   // The open-tables list and the connection state only show on the menu; mid-game they must not redraw the table.
   Net.init(() => { if (S.screen === 'home' || S.screen === 'connecting') render(); });
+
+  // a shared link or the card page sends people here with #join=CODE
+  const linked = location.hash.match(/^#join=([a-z0-9]{4})$/i);
+  if (linked) {
+    history.replaceState(null, '', location.pathname);
+    waitFor(() => Net.state === 'on', 8000).then(ok => { if (ok) joinOnline(linked[1]); });
+  }
 
   // Handle for automated checks (harmless for players).
   window.RKApp = { S, act, startLocal, performDrop, openSettings, applySettings, setDraft, setPref, renderNow, mountBoard, dropTargetAt, engineChanged, applyPrefs, tileEl, math: MUI, word: WUI, GAMES, needGame };

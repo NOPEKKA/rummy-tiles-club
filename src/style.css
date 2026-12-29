@@ -820,3 +820,6 @@ button, .btn, .mbtn, .seg button, .swatch, .skin-card { touch-action: manipulati
 @media (prefers-reduced-motion: reduce) {
   .mtimer.low, .mcell.start .star, .mtile.draft.open, .menu-fan .mtile, .mcur { animation: none !important; }
 }
+
+/* link to the card games page */
+.cards-link { text-decoration: none; box-sizing: border-box; }

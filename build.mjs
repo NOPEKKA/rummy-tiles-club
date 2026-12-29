@@ -3,7 +3,7 @@
 //   docs/words.js          the word list for Word Crossword, loaded only when that game is played
 //   dist/rummy-tiles.html  the claude.ai Artifact page (online play through claude.ai rooms; word list inside)
 //   dist/test.html         the Artifact page wrapped in a doctype, for local checks
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -44,11 +44,15 @@ writeFileSync(join(here, 'dist', 'test.html'), head + '</head><body>' + artifact
 // the word list stays a separate file that only Word Crossword fetches
 mkdirSync(join(here, 'docs'), { recursive: true });
 const site = page.replace('<div id="app"></div>', () => '<div id="app"></div>\n<script src="firebase-config.js"></script>\n'
-  + `<script>window.RK_WORDS_URL = 'words.js?v=${wordsTag}';</script>`);
+  + `<script>window.RK_WORDS_URL = 'words.js?v=${wordsTag}'; window.RK_CARDS_URL = 'cards/';</script>`);
 writeFileSync(join(here, 'docs', 'index.html'),
   head + '<meta name="description" content="Three tile games for 2–4 players: Rummikub-style Rummy, Math Crossword and Word Crossword. Play friends online or practise against bots.">'
   + '<meta name="theme-color" content="#163a33"><style>html{color-scheme:dark}</style></head><body>' + site + '</body></html>\n');
 writeFileSync(join(here, 'docs', 'words.js'), wordsJs);
+// Card games: a page of their own on the same site, sharing the room code (net.js, netfb.js) and Firebase config
+mkdirSync(join(here, 'docs', 'cards'), { recursive: true });
+for (const f of readdirSync(join(here, 'src', 'cards'))) copyFileSync(join(here, 'src', 'cards', f), join(here, 'docs', 'cards', f));
+for (const f of ['net.js', 'netfb.js']) copyFileSync(join(here, 'src', f), join(here, 'docs', 'cards', f));
 const cfgPath = join(here, 'docs', 'firebase-config.js');
 if (!existsSync(cfgPath)) writeFileSync(cfgPath, readFileSync(join(here, 'firebase-config.example.js'), 'utf8'));
 writeFileSync(join(here, 'docs', '.nojekyll'), '');

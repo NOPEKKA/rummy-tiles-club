@@ -128,6 +128,9 @@
     word: { Host: WH, encodeHand: WH.encodeHand, decodeHand: WH.decodeHand, encodeAct: WH.encodeAct, decodeAct: WH.decodeAct, ready: () => Words.load(), isReady: () => WR.hasDict() }
   };
   const GAME_IDS = ['rummy', 'math', 'word'];
+  const CARD_NAMES = { pd: 'ป็อกเด้ง', kk: 'เก้าเก', pk: 'โป๊กเกอร์', bj: 'แบล็กแจ็ก', mx: 'ผสมสิบ', dm: 'ดัมมี่' };
+  const CARDS_URL = window.RK_CARDS_URL || '';
+  function toCards(code) { if (CARDS_URL) location.href = CARDS_URL + '#join=' + code; }
   const gameOf = G => (G && (G.game === 'math' || G.game === 'word') ? G.game : 'rummy');
   const GM = () => GAMES[S.gameId] || GAMES.rummy;
   const GH = () => GM().Host;
@@ -468,6 +471,7 @@
     if (S.mode !== 'client' || !d || typeof d !== 'object') return;
     const sender = Net.senderId(msg);
     if (d.h !== sender) return;                       // only a table's host speaks for it
+    if (CARD_NAMES[d.g]) { toCards(S.code); return; } // that code is a card room
     if (S.hostId && S.hostId !== sender) return;
     if (S.view && d.v < S.view.v) return;
     S.hostId = sender; S.hostSeen = true;
@@ -1373,13 +1377,16 @@
         h('button', { type: 'button', class: 'mbtn join', id: 'join-btn', disabled: !online, onclick: () => joinOnline(codeIn.value) }, h('span', { class: 'mb-t', text: t('join') }))),
       settingsB,
       Net.state === 'init' ? h('p', { class: 'note center', text: t('connecting') }) : (!online ? h('p', { class: 'note center', text: t({ 'no-config': 'offNoConfig', 'fb-auth': 'offFbAuth', 'fb-error': 'offFbError' }[Net.reason] || 'onlineOffShort') }) : null));
+    // card games live on their own page of the same site (not part of the claude.ai single-file build)
+    if (CARDS_URL) panel.append(h('a', { class: 'mbtn cards-link', id: 'open-cards', href: CARDS_URL },
+      h('span', { class: 'mb-t', text: t('cardGames') }), h('span', { class: 'mb-s', text: t('cardGamesSub') })));
     let tables = null;
     if (online && Net.lobby.length) {
       tables = h('section', { class: 'menu-tables' }, h('span', { class: 'label', text: t('openTables') }),
         Net.lobby.map(x => h('div', { class: 'table-item' },
           h('span', { class: 'code', text: x.code }),
-          h('span', { class: 'meta', text: gameName(x.g) + ' · ' + x.host + ' · ' + x.n + '/4' + (x.st === 'playing' ? ' · ▶' : '') }),
-          h('button', { type: 'button', class: 'btn small', text: t('join'), onclick: () => joinOnline(x.code) }))));
+          h('span', { class: 'meta', text: (CARD_NAMES[x.g] || gameName(x.g)) + ' · ' + x.host + ' · ' + x.n + (CARD_NAMES[x.g] ? '' : '/4') + (x.st === 'playing' ? ' · ▶' : '') }),
+          h('button', { type: 'button', class: 'btn small', text: t('join'), onclick: () => (CARD_NAMES[x.g] ? toCards(x.code) : joinOnline(x.code)) }))));
     }
     return h('div', { class: 'menu' },
       h('div', { class: 'menu-motes', 'aria-hidden': 'true' }, Array.from({ length: 16 }, (_, i) => h('i', { style: { '--k': String(i) } }))),
@@ -2005,6 +2012,13 @@
   FX.measureHz().then(hz => { S.displayHz = hz; if (S.settings) renderSettings(); });
   // The open-tables list and the connection state only show on the menu; mid-game they must not redraw the table.
   Net.init(() => { if (S.screen === 'home' || S.screen === 'connecting') render(); });
+
+  // a shared link or the card page sends people here with #join=CODE
+  const linked = location.hash.match(/^#join=([a-z0-9]{4})$/i);
+  if (linked) {
+    history.replaceState(null, '', location.pathname);
+    waitFor(() => Net.state === 'on', 8000).then(ok => { if (ok) joinOnline(linked[1]); });
+  }
 
   // Handle for automated checks (harmless for players).
   window.RKApp = { S, act, startLocal, performDrop, openSettings, applySettings, setDraft, setPref, renderNow, mountBoard, dropTargetAt, engineChanged, applyPrefs, tileEl, math: MUI, word: WUI, GAMES, needGame };
