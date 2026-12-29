@@ -37,6 +37,7 @@ function sit(run=table){
   say(cfg.game==='pd'?(dealer?seats[dealer].name+' เป็นเจ้ามือ':'คุณเป็นเจ้ามือ'):'นั่งครบวงแล้ว');save();run();
 }
 async function begin(){
+  if(online)await leaveRoom();
   const k='demo_'+cfg.game;
   if(!cfg.seen[k]){
     wake();cfg.seen={...cfg.seen,[k]:1};save();

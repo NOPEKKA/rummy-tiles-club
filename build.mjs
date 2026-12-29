@@ -61,6 +61,15 @@ writeFileSync(join(here, 'docs', '.nojekyll'), '');
 // Installable app: manifest, icons and a service worker at the site root (covers cards/ too)
 const pwa = f => join(here, 'src', 'pwa', f);
 for (const f of ['manifest.webmanifest', 'install.js', 'icon-180.png', 'icon-192.png', 'icon-512.png']) copyFileSync(pwa(f), join(here, 'docs', f));
+// card scripts carry a version, so a phone never mixes old and new files after an update
+{
+  const page = join(here, 'docs', 'cards', 'index.html');
+  const tag = createHash('sha256');
+  for (const f of readdirSync(join(here, 'docs', 'cards')).filter(f => f.endsWith('.js')).sort()) tag.update(readFileSync(join(here, 'docs', 'cards', f)));
+  const v = tag.digest('hex').slice(0, 8);
+  writeFileSync(page, readFileSync(page, 'utf8').replace(/(<script src=")(?!\.\.)([^"]+\.js)(")/g, `$1$2?v=${v}$3`)
+    .replace('<p class="foot">', `<p class="foot">รุ่น ${v} · `));
+}
 const offline = ['./', 'index.html', 'firebase-config.js', 'words.js', 'install.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'cards/',
   ...readdirSync(join(here, 'docs', 'cards')).filter(f => f !== 'sw.js').map(f => 'cards/' + f)];
 const version = createHash('sha256');

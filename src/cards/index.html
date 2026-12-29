@@ -7,6 +7,19 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <meta name="theme-color" content="#23140f">
 <title>วงไพ่</title>
+<script>
+/* ถ้าเกมพัง ให้ข้อความขึ้นบนจอ จะได้แคปส่งมาได้ */
+(function(){
+  function show(m){
+    if(!document.body)return addEventListener('DOMContentLoaded',function(){show(m)});
+    var d=document.getElementById('crash');
+    if(!d){d=document.createElement('div');d.id='crash';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#ffd9d3;color:#5a120a;padding:12px;border-radius:12px;font:13px/1.4 monospace;word-break:break-word;max-height:45vh;overflow:auto';d.onclick=function(){d.remove()};d.textContent='เกมมีปัญหา แคปจอนี้ส่งมาได้เลย (แตะเพื่อปิด)';document.body.appendChild(d)}
+    d.textContent+=' | '+m;
+  }
+  addEventListener('error',function(e){var t=e.target;show(e.message?e.message+' @'+String(e.filename).split('/').pop()+':'+e.lineno:'โหลดไฟล์ไม่ได้ '+(t&&(t.src||t.href)||''))},true);
+  addEventListener('unhandledrejection',function(e){var r=e.reason;if(typeof r==='symbol')return;show(String(r&&(r.stack||r.message)||r).slice(0,300))});
+})();
+</script>
 <style>
 :root{--sw:108px;--sh:98px;--room:#23140f;--mat:#1d5a4a;--mat2:#195041;--straw:#e3bd6c;--red:#a83a2c;--ink:#fff6e4;--dim:#d9c8a8;--card:#fffdf6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

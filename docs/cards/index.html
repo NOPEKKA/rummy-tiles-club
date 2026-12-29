@@ -7,6 +7,19 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <meta name="theme-color" content="#23140f">
 <title>วงไพ่</title>
+<script>
+/* ถ้าเกมพัง ให้ข้อความขึ้นบนจอ จะได้แคปส่งมาได้ */
+(function(){
+  function show(m){
+    if(!document.body)return addEventListener('DOMContentLoaded',function(){show(m)});
+    var d=document.getElementById('crash');
+    if(!d){d=document.createElement('div');d.id='crash';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#ffd9d3;color:#5a120a;padding:12px;border-radius:12px;font:13px/1.4 monospace;word-break:break-word;max-height:45vh;overflow:auto';d.onclick=function(){d.remove()};d.textContent='เกมมีปัญหา แคปจอนี้ส่งมาได้เลย (แตะเพื่อปิด)';document.body.appendChild(d)}
+    d.textContent+=' | '+m;
+  }
+  addEventListener('error',function(e){var t=e.target;show(e.message?e.message+' @'+String(e.filename).split('/').pop()+':'+e.lineno:'โหลดไฟล์ไม่ได้ '+(t&&(t.src||t.href)||''))},true);
+  addEventListener('unhandledrejection',function(e){var r=e.reason;if(typeof r==='symbol')return;show(String(r&&(r.stack||r.message)||r).slice(0,300))});
+})();
+</script>
 <style>
 :root{--sw:108px;--sh:98px;--room:#23140f;--mat:#1d5a4a;--mat2:#195041;--straw:#e3bd6c;--red:#a83a2c;--ink:#fff6e4;--dim:#d9c8a8;--card:#fffdf6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -299,7 +312,7 @@ box-shadow:inset 0 5px 0 var(--straw),inset 0 -5px 0 var(--straw),0 10px 24px #0
   <button class="ghost" id="how">อ่านกติกา</button>
   <button class="ghost" id="installApp" hidden>ติดตั้งลงเครื่อง</button>
   <button class="ghost" id="refill">เริ่มชิปใหม่ที่ 1,000</button>
-  <p class="foot">ชิปใช้เล่นในเกมเท่านั้น แตะที่ตัวบอทเพื่อดูสถิติ</p>
+  <p class="foot">รุ่น 606ad87c · ชิปใช้เล่นในเกมเท่านั้น แตะที่ตัวบอทเพื่อดูสถิติ</p>
 </div></div>
 <div id="room" class="sheet" hidden><div>
   <p id="rGame"></p><h1 id="rCode"></h1>
@@ -313,21 +326,21 @@ box-shadow:inset 0 5px 0 var(--straw),inset 0 -5px 0 var(--straw),0 10px 24px #0
 <div id="info" class="sheet pop" hidden><div><div id="infoB"></div><button class="go" id="infoGo">ปิด</button><button class="ghost" id="infoSkip" hidden>ข้าม</button></div></div>
 <div id="end" class="sheet pop" hidden><div><h2 id="eh"></h2><div class="big3" id="en"></div><p id="ep"></p><button class="go" id="eGo"></button><button class="ghost" id="eBack"></button></div></div>
 
-<script src="core.js"></script>
-<script src="fx.js"></script>
-<script src="demo.js"></script>
-<script src="bots.js"></script>
-<script src="coach.js"></script>
-<script src="pokdeng.js"></script>
-<script src="betting.js"></script>
-<script src="blackjack.js"></script>
-<script src="mix10.js"></script>
-<script src="dummy.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=606ad87c"></script>
+<script src="fx.js?v=606ad87c"></script>
+<script src="demo.js?v=606ad87c"></script>
+<script src="bots.js?v=606ad87c"></script>
+<script src="coach.js?v=606ad87c"></script>
+<script src="pokdeng.js?v=606ad87c"></script>
+<script src="betting.js?v=606ad87c"></script>
+<script src="blackjack.js?v=606ad87c"></script>
+<script src="mix10.js?v=606ad87c"></script>
+<script src="dummy.js?v=606ad87c"></script>
+<script src="app.js?v=606ad87c"></script>
 <script src="../firebase-config.js"></script>
-<script src="net.js"></script>
-<script src="netfb.js"></script>
-<script src="online.js"></script>
+<script src="net.js?v=606ad87c"></script>
+<script src="netfb.js?v=606ad87c"></script>
+<script src="online.js?v=606ad87c"></script>
 <script src="../install.js"></script>
 <script>RKInstall.watch(document.getElementById('installApp'))</script>
 </body>
